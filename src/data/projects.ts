@@ -57,7 +57,7 @@ export const projects: ProjectItem[] = [
     imageAlt: "FinTrack personal finance dashboard preview",
     featured: true,
     layoutSize: "tall",
-    role: "Product Builder & Frontend Developer",
+    role: "Frontend & Web Developer",
     github: "https://github.com/zakiahmadbasyary/FinTrack",
     demo: "https://fin-track-topaz-six.vercel.app/",
     highlights: [

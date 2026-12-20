@@ -35,24 +35,28 @@ export function About() {
           >
             <div className="space-y-6 text-base leading-relaxed text-secondary md:text-lg">
               <p className="text-xl font-medium leading-snug text-primary md:text-2xl">
-                I&apos;m Zaki, a developer who enjoys building digital products
-                and solving real-world problems through technology.
+                I&apos;m Zaki, a Data Analyst and Web Developer who enjoys
+                turning raw data and ideas into clear, practical solutions.
               </p>
 
               <p>
-                My journey revolves around software development, data, and
-                exploring how technology can make everyday work more efficient.
+                My work sits at the intersection of data analytics, machine
+                learning, and web development — from preprocessing datasets,
+                running exploratory analysis, and building interactive
+                dashboards to developing responsive web applications.
               </p>
 
               <p>
-                I enjoy working across different parts of a product — from
-                designing interfaces and building applications to managing
-                databases and deploying systems.
+                I enjoy working across the full flow of a problem: exploring
+                data with Python and SQL, visualizing insights in Tableau,
+                training computer vision and NLP models, and building clean
+                interfaces on the web.
               </p>
 
               <p>
-                For me, good software isn&apos;t just about writing code.
-                It&apos;s about making something genuinely useful.
+                For me, good work isn&apos;t just about writing code or
+                training models. It&apos;s about making insights and tools
+                genuinely useful.
               </p>
             </div>
 

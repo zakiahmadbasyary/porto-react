@@ -25,14 +25,15 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
   ),
   title: {
-    default: `${profile.fullName} — Developer & Digital Product Builder`,
+    default: `${profile.fullName} — Data Analyst & Web Developer`,
     template: `%s | ${profile.wordmark}`,
   },
   description: profile.heroDescription,
   keywords: [
     "Zaki Ahmad Basyary",
-    "Full-Stack Developer",
     "Data Analyst",
+    "Web Developer",
+    "Full-Stack Developer",
     "Portfolio",
     "Next.js",
     "Python",
@@ -45,13 +46,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    title: `${profile.fullName} — Developer & Digital Product Builder`,
+    title: `${profile.fullName} — Data Analyst & Web Developer`,
     description: profile.heroDescription,
     siteName: profile.wordmark,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${profile.fullName} — Developer & Digital Product Builder`,
+    title: `${profile.fullName} — Data Analyst & Web Developer`,
     description: profile.heroDescription,
   },
 };

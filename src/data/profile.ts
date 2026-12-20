@@ -1,15 +1,15 @@
 export const profile = {
   wordmark: "ZAKI.AHMAD",
   fullName: "Zaki Ahmad Basyary",
-  greetingLabel: "HELLO, I'M ZAKI — DEVELOPER & BUILDER",
+  greetingLabel: "HELLO, I'M ZAKI — DATA ANALYST & WEB DEVELOPER",
   tagline: "Building things that make life easier.",
   supportingTagline: "I turn ideas, data, and problems into useful digital products.",
   heroDescription:
     "I'm a developer who enjoys turning complex problems into simple, useful digital experiences through code, data, and creativity.",
   location: "Bandar Lampung, Indonesia",
   timezone: "UTC+7",
-  status: "System Intern @ GGP · Open to collaborate",
-  email: "zakiahmadbasyary@gmail.com",
+  status: "Open to collaborate · Data & Web",
+  email: "zakibasyary@gmail.com",
   github: "https://github.com/zakiahmadbasyary",
   linkedin: "https://linkedin.com/in/zaki-ahmad-basyary",
   cvUrl:
@@ -23,7 +23,7 @@ export const profile = {
     {
       src: "/images/profile/foto2.jpg",
       alt: "Zaki Ahmad Basyary profile portrait",
-      caption: "Developer & Data Builder",
+      caption: "Data Analyst & Web Developer",
     },
     {
       src: "/images/profile/foto3.jpeg",
@@ -40,7 +40,7 @@ export const profile = {
     {
       degree: "B.Sc. in Informatics Engineering (S1)",
       institution: "University of Lampung",
-      period: "2022 – Present",
+      period: "2022 – 2026",
       note: "Focused on web development, data analysis, and machine learning. Active in student organizations and AI engineering projects.",
     },
     {

@@ -4,7 +4,6 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { certificates } from "@/data/certificates";
 import { experiences } from "@/data/experience";
-import { cn } from "@/lib/utils";
 
 export function Experience() {
   return (
@@ -29,12 +28,7 @@ export function Experience() {
               <li className="relative">
                 <span
                   aria-hidden="true"
-                  className={cn(
-                    "absolute -left-[31px] top-2 h-2.5 w-2.5 rounded-full border sm:-left-[47px]",
-                    item.active
-                      ? "border-accent bg-accent"
-                      : "border-border-subtle bg-surface"
-                  )}
+                  className="absolute -left-[31px] top-2 h-2.5 w-2.5 rounded-full border border-border-subtle bg-surface sm:-left-[47px]"
                 />
 
                 <div className="rounded-[6px] border border-border-subtle bg-surface p-6 transition-colors duration-200 hover:border-primary/30 md:p-8">
@@ -49,14 +43,7 @@ export function Experience() {
                     </div>
 
                     <div className="md:col-span-4 md:text-right">
-                      <span
-                        className={cn(
-                          "inline-block rounded-[4px] border px-3 py-1 text-xs font-medium uppercase tracking-[0.12em]",
-                          item.active
-                            ? "border-accent/40 bg-accent/10 text-accent"
-                            : "border-border-subtle bg-[#141414] text-muted"
-                        )}
-                      >
+                      <span className="inline-block rounded-[4px] border border-border-subtle bg-[#141414] px-3 py-1 text-xs font-medium uppercase tracking-[0.12em] text-muted">
                         {item.period}
                       </span>
                     </div>

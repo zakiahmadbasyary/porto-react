@@ -80,7 +80,7 @@ export function Hero() {
                   Identity
                 </p>
                 <p className="mt-1 text-sm text-primary">
-                  Full-Stack Developer &amp; Data Builder
+                  Data Analyst &amp; Web Developer
                 </p>
               </div>
               <div>

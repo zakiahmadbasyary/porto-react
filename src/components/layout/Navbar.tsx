@@ -102,11 +102,7 @@ export function Navbar() {
             {profile.wordmark}
           </Link>
 
-          <span className="hidden items-center gap-2 rounded-full border border-border-subtle bg-surface px-3 py-1 text-[11px] font-medium uppercase tracking-[0.12em] text-secondary lg:inline-flex">
-            <span
-              className="h-1.5 w-1.5 rounded-full bg-accent"
-              aria-hidden="true"
-            />
+          <span className="hidden items-center rounded-full border border-border-subtle bg-surface px-3 py-1 text-[11px] font-medium uppercase tracking-[0.12em] text-secondary lg:inline-flex">
             <span>{profile.status}</span>
           </span>
         </div>
@@ -163,11 +159,7 @@ export function Navbar() {
           aria-label="Mobile"
           className="border-t border-border-subtle bg-[#111111]/95 px-5 py-6 backdrop-blur-md md:hidden"
         >
-          <div className="mb-5 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-secondary">
-            <span
-              className="h-1.5 w-1.5 rounded-full bg-accent"
-              aria-hidden="true"
-            />
+          <div className="mb-5 text-xs font-medium uppercase tracking-[0.14em] text-secondary">
             <span>{profile.status}</span>
           </div>
           <ul className="flex flex-col gap-2">
