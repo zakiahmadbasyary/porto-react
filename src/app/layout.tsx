@@ -1,0 +1,80 @@
+import type { Metadata } from "next";
+import { Inter, Space_Grotesk } from "next/font/google";
+import { Footer } from "@/components/layout/Footer";
+import { Navbar } from "@/components/layout/Navbar";
+import { MotionProvider } from "@/components/ui/MotionProvider";
+import { profile } from "@/data/profile";
+import "./globals.css";
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+  ),
+  title: {
+    default: `${profile.fullName} — Developer & Digital Product Builder`,
+    template: `%s | ${profile.wordmark}`,
+  },
+  description: profile.heroDescription,
+  keywords: [
+    "Zaki Ahmad Basyary",
+    "Full-Stack Developer",
+    "Data Analyst",
+    "Portfolio",
+    "Next.js",
+    "Python",
+    "Machine Learning",
+  ],
+  authors: [{ name: profile.fullName }],
+  icons: {
+    icon: "/favicon.svg",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    title: `${profile.fullName} — Developer & Digital Product Builder`,
+    description: profile.heroDescription,
+    siteName: profile.wordmark,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${profile.fullName} — Developer & Digital Product Builder`,
+    description: profile.heroDescription,
+  },
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="en"
+      className={`${spaceGrotesk.variable} ${inter.variable}`}
+    >
+      <body className="min-h-screen bg-canvas font-sans text-primary antialiased">
+        <MotionProvider>
+          <Navbar />
+          <main id="main-content" tabIndex={-1}>
+            {children}
+          </main>
+          <Footer />
+        </MotionProvider>
+      </body>
+    </html>
+  );
+}

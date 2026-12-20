@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #111111;
+  --bg-surface: #191919;
+  --bg-surface-hover: #222222;
+  --text-primary: #f2f0ea;
+  --text-secondary: #a1a1aa;
+  --text-muted: #8e8e93;
+  --text-numeral: #686868;
+  --accent: #d6ff3f;
+  --border-subtle: #303030;
+}
+
+@theme inline {
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-hover: var(--bg-surface-hover);
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-numeral: var(--text-numeral);
+  --color-accent: var(--accent);
+  --color-border-subtle: var(--border-subtle);
+}
+
+html {
+  color-scheme: dark;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: #111111;
+}
+
+/* Accessible skip link utility */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* High-contrast keyboard focus outline */
+:where(a:any-link, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Editorial typography fluid helpers */
+.type-hero {
+  font-family: var(--font-display);
+  font-size: clamp(2.85rem, 6.8vw, 6.65rem);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+
+.type-section {
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 4.4vw, 4.35rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.type-project {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.5vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+/* Subtle editorial horizontal hairline scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2b2b2b;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #404040;
+}
+
+@media (forced-colors: active) {
+  :where(a:any-link, button):focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
