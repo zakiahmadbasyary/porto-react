@@ -60,33 +60,15 @@ export function About() {
               </p>
             </div>
 
-            {/* Personal note + SVG signature */}
-            <div className="flex flex-col justify-between gap-6 border-y border-border-subtle py-6 sm:flex-row sm:items-center">
-              <div className="space-y-1">
-                <p className="text-xs font-medium uppercase tracking-[0.16em] text-accent">
-                  Field Note
-                </p>
-                <p className="text-sm text-secondary">
-                  Casual, practical, and endlessly curious about software,
-                  data, and product craft.
-                </p>
-              </div>
-
-              <svg
-                aria-label="Zaki Ahmad Basyary signature mark"
-                role="img"
-                viewBox="0 0 180 56"
-                className="h-12 w-36 shrink-0 text-primary"
-                fill="none"
-              >
-                <path
-                  d="M12 42 L44 12 L24 12 M16 28 L46 28 M52 40 C58 18 72 16 74 36 C75 44 84 22 92 18 L92 42 M92 30 L110 16 M96 28 L114 42 M126 42 L134 14 L144 42 M128 32 L142 32 M152 38 C160 38 168 35 172 28"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+            {/* Personal note */}
+            <div className="space-y-1.5 border-y border-border-subtle py-6">
+              <p className="text-xs font-medium uppercase tracking-[0.16em] text-accent">
+                Field Note
+              </p>
+              <p className="text-sm text-secondary">
+                Casual, practical, and endlessly curious about software,
+                data, and product craft.
+              </p>
             </div>
 
             {/* Verified Education + CV CTA */}
