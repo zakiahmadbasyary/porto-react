@@ -1,3 +1,5 @@
+import { normalizeSupabaseUrl } from "@/lib/supabase/env";
+
 export const PORTFOLIO_MEDIA_BUCKET = "portfolio-media" as const;
 
 export const STORAGE_FOLDERS = [
@@ -34,7 +36,7 @@ export function getPortfolioMediaPublicUrl(storagePath: string): string {
     throw new Error("Missing environment variable: NEXT_PUBLIC_SUPABASE_URL");
   }
 
-  const baseUrl = supabaseUrl.replace(/\/+$/, "");
+  const baseUrl = normalizeSupabaseUrl(supabaseUrl);
   const normalizedPath = trimmed
     .replace(/^\/+/, "")
     .split("/")

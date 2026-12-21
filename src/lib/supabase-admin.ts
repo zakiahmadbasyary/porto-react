@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { normalizeSupabaseUrl } from "@/lib/supabase/env";
 
 if (typeof window !== "undefined") {
   throw new Error("supabase-admin must only be imported and used on the server.");
@@ -23,7 +24,7 @@ export function getSupabaseAdminClient(): SupabaseClient {
     throw new Error("Missing environment variable: SUPABASE_SERVICE_ROLE_KEY");
   }
 
-  cachedAdminClient = createClient(supabaseUrl, serviceRoleKey, {
+  cachedAdminClient = createClient(normalizeSupabaseUrl(supabaseUrl), serviceRoleKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,
