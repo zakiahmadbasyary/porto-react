@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
   const admin = await requireAdminOrRedirect();
+  await prisma.$connect();
 
   const [
     totalProjects,

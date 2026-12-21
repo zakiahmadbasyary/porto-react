@@ -1,5 +1,6 @@
 import "server-only";
 import { ContentStatus, ProjectSection } from "@prisma/client";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { prisma } from "@/lib/prisma";
 import { getPortfolioMediaPublicUrl } from "@/lib/storage-url";
 
@@ -119,23 +120,41 @@ export async function getPublicSiteSettings(): Promise<Record<string, string>> {
 }
 
 export async function getPublicShellData() {
-  const [profile, socialLinks, settings] = await Promise.all([
-    prisma.profile.findFirst({ orderBy: { createdAt: "asc" } }),
-    prisma.socialLink.findMany({
-      where: { isActive: true },
-      orderBy: { sortOrder: "asc" },
-    }),
-    getPublicSiteSettings(),
-  ]);
+  if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) {
+    return {
+      profile: null,
+      socialLinks: [],
+      settings: {} as Record<string, string>,
+    };
+  }
 
-  return {
-    profile,
-    socialLinks,
-    settings,
-  };
+  try {
+    await prisma.$connect();
+    const [profile, socialLinks, settings] = await Promise.all([
+      prisma.profile.findFirst({ orderBy: { createdAt: "asc" } }),
+      prisma.socialLink.findMany({
+        where: { isActive: true },
+        orderBy: { sortOrder: "asc" },
+      }),
+      getPublicSiteSettings(),
+    ]);
+
+    return {
+      profile,
+      socialLinks,
+      settings,
+    };
+  } catch {
+    return {
+      profile: null,
+      socialLinks: [],
+      settings: {} as Record<string, string>,
+    };
+  }
 }
 
 export async function getPublicHomepageData() {
+  await prisma.$connect();
   const [
     profile,
     publishedProjects,

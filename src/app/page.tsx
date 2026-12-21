@@ -7,7 +7,7 @@ import { Playground } from "@/components/sections/Playground";
 import { SelectedWorks } from "@/components/sections/SelectedWorks";
 import { getPublicHomepageData } from "@/lib/services/public-portfolio";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const data = await getPublicHomepageData();

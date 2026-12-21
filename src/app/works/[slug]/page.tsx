@@ -1,21 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProjectDetail } from "@/components/projects/ProjectDetail";
-import {
-  getPublicProjectBySlug,
-  getPublicPublishedProjectSlugs,
-} from "@/lib/services/public-portfolio";
+import { getPublicProjectBySlug } from "@/lib/services/public-portfolio";
 
-export const revalidate = 60;
-export const dynamicParams = true;
+export const dynamic = "force-dynamic";
 
 interface WorkDetailPageProps {
   params: Promise<{ slug: string }>;
-}
-
-export async function generateStaticParams() {
-  const slugs = await getPublicPublishedProjectSlugs();
-  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
