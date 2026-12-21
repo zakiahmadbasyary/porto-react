@@ -1,11 +1,15 @@
 "use server";
 
-import { ContentStatus } from "@prisma/client";
 import { requireAdmin } from "@/lib/auth/admin";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/lib/services/admin-cms";
 import { revalidatePortfolio } from "@/lib/services/revalidate";
-import { skillCategorySchema, skillSchema } from "@/lib/validations/cms";
+import type { ContentStatusValue } from "@/lib/types/cms";
+import {
+  contentStatusSchema,
+  skillCategorySchema,
+  skillSchema,
+} from "@/lib/validations/cms";
 
 export async function saveSkillCategoryAction(
   id: string | null,
@@ -106,16 +110,21 @@ export async function saveSkillAction(
 
 export async function updateSkillStatusAction(
   id: string,
-  status: ContentStatus
+  status: ContentStatusValue
 ): Promise<ActionResult> {
   try {
     await requireAdmin();
+    const parsedStatus = contentStatusSchema.safeParse(status);
+    if (!parsedStatus.success) {
+      return { ok: false, error: "Invalid skill status." };
+    }
+
     await prisma.skill.update({
       where: { id },
-      data: { status },
+      data: { status: parsedStatus.data },
     });
     revalidatePortfolio();
-    return { ok: true, message: `Skill marked as ${status}.` };
+    return { ok: true, message: `Skill marked as ${parsedStatus.data}.` };
   } catch (err) {
     return {
       ok: false,

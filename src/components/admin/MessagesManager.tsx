@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageStatus } from "@prisma/client";
+import { MESSAGE_STATUS, type MessageStatusValue } from "@/lib/types/cms";
 import { Archive, Mail, MailOpen, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
@@ -22,7 +22,7 @@ export interface MessageRecord {
   email: string;
   subject: string | null;
   body: string;
-  status: MessageStatus;
+  status: MessageStatusValue;
   createdAt: string;
 }
 
@@ -32,7 +32,7 @@ export function MessagesManager({ items }: { items: MessageRecord[] }) {
   const [feedback, setFeedback] = useState<{ success?: string; error?: string }>({});
 
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"ALL" | MessageStatus>("ALL");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | MessageStatusValue>("ALL");
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
   const [selectedId, setSelectedId] = useState<string | null>(
     items[0]?.id ?? null
@@ -61,7 +61,7 @@ export function MessagesManager({ items }: { items: MessageRecord[] }) {
   const selectedMessage =
     filtered.find((m) => m.id === selectedId) ?? filtered[0] ?? null;
 
-  const handleStatusChange = (id: string, status: MessageStatus) => {
+  const handleStatusChange = (id: string, status: MessageStatusValue) => {
     setFeedback({});
     startTransition(async () => {
       const res = await updateMessageStatusAction(id, status);
@@ -105,14 +105,14 @@ export function MessagesManager({ items }: { items: MessageRecord[] }) {
             aria-label="Filter messages by status"
             value={statusFilter}
             onChange={(e) =>
-              setStatusFilter(e.target.value as "ALL" | MessageStatus)
+              setStatusFilter(e.target.value as "ALL" | MessageStatusValue)
             }
             className="min-h-[40px] rounded-[6px] border border-border-subtle bg-[#111111] px-3 text-xs font-medium uppercase tracking-[0.12em] text-secondary"
           >
             <option value="ALL">All Status</option>
-            <option value={MessageStatus.UNREAD}>UNREAD</option>
-            <option value={MessageStatus.READ}>READ</option>
-            <option value={MessageStatus.ARCHIVED}>ARCHIVED</option>
+            <option value={MESSAGE_STATUS.UNREAD}>UNREAD</option>
+            <option value={MESSAGE_STATUS.READ}>READ</option>
+            <option value={MESSAGE_STATUS.ARCHIVED}>ARCHIVED</option>
           </select>
 
           <select
@@ -200,14 +200,14 @@ export function MessagesManager({ items }: { items: MessageRecord[] }) {
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
                 <div className="flex flex-wrap gap-2">
-                  {selectedMessage.status !== MessageStatus.READ ? (
+                  {selectedMessage.status !== MESSAGE_STATUS.READ ? (
                     <button
                       type="button"
                       disabled={isPending}
                       onClick={() =>
                         handleStatusChange(
                           selectedMessage.id,
-                          MessageStatus.READ
+                          MESSAGE_STATUS.READ
                         )
                       }
                       className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[6px] border border-accent/40 bg-accent/15 px-3 py-1.5 text-xs font-medium text-accent hover:bg-accent hover:text-[#111111]"
@@ -222,7 +222,7 @@ export function MessagesManager({ items }: { items: MessageRecord[] }) {
                       onClick={() =>
                         handleStatusChange(
                           selectedMessage.id,
-                          MessageStatus.UNREAD
+                          MESSAGE_STATUS.UNREAD
                         )
                       }
                       className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[6px] border border-border-subtle bg-[#111111] px-3 py-1.5 text-xs font-medium text-secondary hover:text-primary"
@@ -232,14 +232,14 @@ export function MessagesManager({ items }: { items: MessageRecord[] }) {
                     </button>
                   )}
 
-                  {selectedMessage.status !== MessageStatus.ARCHIVED ? (
+                  {selectedMessage.status !== MESSAGE_STATUS.ARCHIVED ? (
                     <button
                       type="button"
                       disabled={isPending}
                       onClick={() =>
                         handleStatusChange(
                           selectedMessage.id,
-                          MessageStatus.ARCHIVED
+                          MESSAGE_STATUS.ARCHIVED
                         )
                       }
                       className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[6px] border border-border-subtle bg-[#111111] px-3 py-1.5 text-xs font-medium text-secondary hover:text-primary"

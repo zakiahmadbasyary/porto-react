@@ -1,5 +1,12 @@
-import { ContentStatus, MessageStatus, ProjectSection } from "@prisma/client";
 import { z } from "zod";
+import {
+  CONTENT_STATUS,
+  MESSAGE_STATUS,
+  PROJECT_SECTION,
+} from "@/lib/types/cms";
+
+export const contentStatusSchema = z.nativeEnum(CONTENT_STATUS);
+export const projectSectionSchema = z.nativeEnum(PROJECT_SECTION);
 
 export function slugify(value: string): string {
   return value
@@ -102,7 +109,7 @@ export const projectSchema = z.object({
   category: z.string().trim().min(2, "Category is required").max(80),
   summary: z.string().trim().min(10, "Summary is required").max(400),
   overview: z.string().trim().min(10, "Overview (Markdown) is required"),
-  sectionType: z.nativeEnum(ProjectSection),
+  sectionType: projectSectionSchema,
   layoutSize: z
     .enum(["wide", "tall", "standard", ""])
     .optional()
@@ -135,7 +142,7 @@ export const projectSchema = z.object({
     .trim()
     .optional()
     .transform((val) => (val ? val : undefined)),
-  status: z.nativeEnum(ContentStatus),
+  status: contentStatusSchema,
   featured: z.boolean().default(false),
   sortOrder: z.coerce.number().int().min(0).default(0),
   technologyIds: z.array(z.string().uuid()).default([]),
@@ -168,7 +175,7 @@ export const skillSchema = z.object({
   categoryId: z.string().uuid("Select a valid category"),
   name: z.string().trim().min(1, "Skill name is required").max(80),
   sortOrder: z.coerce.number().int().min(0).default(0),
-  status: z.nativeEnum(ContentStatus).default(ContentStatus.PUBLISHED),
+  status: contentStatusSchema.default(CONTENT_STATUS.PUBLISHED),
 });
 
 export const experienceSchema = z.object({
@@ -266,7 +273,7 @@ export const siteSettingSchema = z.object({
 });
 
 export const messageStatusSchema = z.object({
-  status: z.nativeEnum(MessageStatus),
+  status: z.nativeEnum(MESSAGE_STATUS),
 });
 
 export const publicContactSchema = z.object({

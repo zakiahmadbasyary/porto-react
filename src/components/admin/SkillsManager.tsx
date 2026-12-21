@@ -1,6 +1,6 @@
 "use client";
 
-import { ContentStatus } from "@prisma/client";
+import { CONTENT_STATUS, type ContentStatusValue } from "@/lib/types/cms";
 import { Plus, Save, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
@@ -25,7 +25,7 @@ export interface SkillItemRecord {
   categoryId: string;
   name: string;
   sortOrder: number;
-  status: ContentStatus;
+  status: ContentStatusValue;
 }
 
 export interface SkillCategoryRecord {
@@ -47,7 +47,7 @@ export function SkillsManager({
 
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("ALL");
-  const [statusFilter, setStatusFilter] = useState<"ALL" | ContentStatus>("ALL");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | ContentStatusValue>("ALL");
 
   // Category form
   const [editingCatId, setEditingCatId] = useState<string | null>(null);
@@ -60,8 +60,8 @@ export function SkillsManager({
   const [skillCatId, setSkillCatId] = useState(categories[0]?.id ?? "");
   const [skillName, setSkillName] = useState("");
   const [skillOrder, setSkillOrder] = useState("1");
-  const [skillStatus, setSkillStatus] = useState<ContentStatus>(
-    ContentStatus.PUBLISHED
+  const [skillStatus, setSkillStatus] = useState<ContentStatusValue>(
+    CONTENT_STATUS.PUBLISHED
   );
 
   const resetCatForm = () => {
@@ -76,7 +76,7 @@ export function SkillsManager({
     setSkillCatId(categories[0]?.id ?? "");
     setSkillName("");
     setSkillOrder("1");
-    setSkillStatus(ContentStatus.PUBLISHED);
+    setSkillStatus(CONTENT_STATUS.PUBLISHED);
   };
 
   const handleSaveCategory = (e: React.FormEvent) => {
@@ -293,13 +293,13 @@ export function SkillsManager({
                 id="skill-status"
                 value={skillStatus}
                 onChange={(e) =>
-                  setSkillStatus(e.target.value as ContentStatus)
+                  setSkillStatus(e.target.value as ContentStatusValue)
                 }
                 className={adminInputClass}
               >
-                <option value={ContentStatus.PUBLISHED}>PUBLISHED</option>
-                <option value={ContentStatus.DRAFT}>DRAFT</option>
-                <option value={ContentStatus.ARCHIVED}>ARCHIVED</option>
+                <option value={CONTENT_STATUS.PUBLISHED}>PUBLISHED</option>
+                <option value={CONTENT_STATUS.DRAFT}>DRAFT</option>
+                <option value={CONTENT_STATUS.ARCHIVED}>ARCHIVED</option>
               </select>
             </div>
 
@@ -370,14 +370,14 @@ export function SkillsManager({
             aria-label="Filter by status"
             value={statusFilter}
             onChange={(e) =>
-              setStatusFilter(e.target.value as "ALL" | ContentStatus)
+              setStatusFilter(e.target.value as "ALL" | ContentStatusValue)
             }
             className="min-h-[40px] rounded-[6px] border border-border-subtle bg-[#111111] px-3 text-xs font-medium uppercase tracking-[0.12em] text-secondary"
           >
             <option value="ALL">All Status</option>
-            <option value={ContentStatus.PUBLISHED}>PUBLISHED</option>
-            <option value={ContentStatus.DRAFT}>DRAFT</option>
-            <option value={ContentStatus.ARCHIVED}>ARCHIVED</option>
+            <option value={CONTENT_STATUS.PUBLISHED}>PUBLISHED</option>
+            <option value={CONTENT_STATUS.DRAFT}>DRAFT</option>
+            <option value={CONTENT_STATUS.ARCHIVED}>ARCHIVED</option>
           </select>
         </div>
       </div>
@@ -456,9 +456,9 @@ export function SkillsManager({
                         onClick={() =>
                           startTransition(async () => {
                             const nextStatus =
-                              skill.status === ContentStatus.PUBLISHED
-                                ? ContentStatus.DRAFT
-                                : ContentStatus.PUBLISHED;
+                              skill.status === CONTENT_STATUS.PUBLISHED
+                                ? CONTENT_STATUS.DRAFT
+                                : CONTENT_STATUS.PUBLISHED;
                             const res = await updateSkillStatusAction(
                               skill.id,
                               nextStatus
@@ -473,7 +473,7 @@ export function SkillsManager({
                         }
                         className="min-h-[34px] rounded-[6px] border border-border-subtle bg-[#111111] px-2.5 py-1 text-xs text-secondary hover:text-accent"
                       >
-                        {skill.status === ContentStatus.PUBLISHED
+                        {skill.status === CONTENT_STATUS.PUBLISHED
                           ? "Set Draft"
                           : "Publish"}
                       </button>

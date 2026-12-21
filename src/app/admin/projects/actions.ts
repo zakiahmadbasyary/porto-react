@@ -6,7 +6,9 @@ import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/lib/services/admin-cms";
 import { revalidatePortfolio } from "@/lib/services/revalidate";
 import { uploadPortfolioMedia } from "@/lib/storage";
+import type { ContentStatusValue } from "@/lib/types/cms";
 import {
+  contentStatusSchema,
   parseBulletLines,
   projectImageSchema,
   projectSchema,
@@ -183,10 +185,15 @@ export async function saveProjectAction(
 
 export async function updateProjectStatusAction(
   id: string,
-  status: ContentStatus
+  status: ContentStatusValue
 ): Promise<ActionResult> {
   try {
     await requireAdmin();
+    const parsedStatus = contentStatusSchema.safeParse(status);
+    if (!parsedStatus.success) {
+      return { ok: false, error: "Invalid project status." };
+    }
+
     const existing = await prisma.project.findUnique({
       where: { id },
       select: { slug: true, publishedAt: true },
@@ -198,16 +205,19 @@ export async function updateProjectStatusAction(
     await prisma.project.update({
       where: { id },
       data: {
-        status,
+        status: parsedStatus.data,
         publishedAt:
-          status === ContentStatus.PUBLISHED
+          parsedStatus.data === ContentStatus.PUBLISHED
             ? existing.publishedAt ?? new Date()
             : existing.publishedAt,
       },
     });
 
     revalidatePortfolio(existing.slug);
-    return { ok: true, message: `Project status updated to ${status}.` };
+    return {
+      ok: true,
+      message: `Project status updated to ${parsedStatus.data}.`,
+    };
   } catch (err) {
     return {
       ok: false,

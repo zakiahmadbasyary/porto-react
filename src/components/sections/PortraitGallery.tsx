@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import type { PublicPortrait } from "@/lib/services/public-portfolio";
+import type { PublicPortrait } from "@/lib/types/cms";
 import { cn } from "@/lib/utils";
 
 export function PortraitGallery({ portraits }: { portraits: PublicPortrait[] }) {

@@ -15,7 +15,7 @@ import {
   AdminPageHeader,
 } from "@/components/admin/AdminPrimitives";
 import { ConfirmDeleteButton } from "@/components/admin/ConfirmDeleteButton";
-import type { MediaAssetItem } from "@/lib/services/media-service";
+import type { MediaAssetItem } from "@/lib/types/cms";
 import { STORAGE_FOLDERS, type StorageFolder } from "@/lib/storage-url";
 import { cn } from "@/lib/utils";
 

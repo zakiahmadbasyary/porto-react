@@ -1,15 +1,15 @@
 "use server";
 
-import { MessageStatus } from "@prisma/client";
 import { requireAdmin } from "@/lib/auth/admin";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/lib/services/admin-cms";
 import { revalidatePortfolio } from "@/lib/services/revalidate";
+import type { MessageStatusValue } from "@/lib/types/cms";
 import { messageStatusSchema } from "@/lib/validations/cms";
 
 export async function updateMessageStatusAction(
   id: string,
-  status: MessageStatus
+  status: MessageStatusValue
 ): Promise<ActionResult> {
   try {
     await requireAdmin();

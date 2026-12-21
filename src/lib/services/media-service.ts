@@ -9,17 +9,9 @@ import {
   type StorageFolder,
 } from "@/lib/storage";
 import { getSupabaseAdminClient } from "@/lib/supabase-admin";
+import type { MediaAssetItem } from "@/lib/types/cms";
 
-export interface MediaAssetItem {
-  storagePath: string;
-  folder: StorageFolder;
-  name: string;
-  publicUrl: string;
-  mimeType: string | null;
-  sizeBytes: number | null;
-  updatedAt: string | null;
-  inUseBy: string[];
-}
+export type { MediaAssetItem };
 
 export async function getMediaUsageMap(): Promise<Map<string, string[]>> {
   const usage = new Map<string, string[]>();

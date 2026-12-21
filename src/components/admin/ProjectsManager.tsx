@@ -1,6 +1,11 @@
 "use client";
 
-import { ContentStatus, ProjectSection } from "@prisma/client";
+import {
+  CONTENT_STATUS,
+  PROJECT_SECTION,
+  type ContentStatusValue,
+  type ProjectSectionValue,
+} from "@/lib/types/cms";
 import {
   ArrowUpRight,
   Image as ImageIcon,
@@ -62,7 +67,7 @@ export interface ProjectAdminRecord {
   category: string;
   summary: string;
   overview: string;
-  sectionType: ProjectSection;
+  sectionType: ProjectSectionValue;
   layoutSize: string | null;
   role: string | null;
   year: string | null;
@@ -72,7 +77,7 @@ export interface ProjectAdminRecord {
   challenges: string | null;
   solutions: string | null;
   outcomes: string | null;
-  status: ContentStatus;
+  status: ContentStatusValue;
   featured: boolean;
   sortOrder: number;
   technologyIds: string[];
@@ -103,8 +108,8 @@ export function ProjectsManager({
 
   // Search / Filter / Sort
   const [search, setSearch] = useState("");
-  const [sectionFilter, setSectionFilter] = useState<"ALL" | ProjectSection>("ALL");
-  const [statusFilter, setStatusFilter] = useState<"ALL" | ContentStatus>("ALL");
+  const [sectionFilter, setSectionFilter] = useState<"ALL" | ProjectSectionValue>("ALL");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | ContentStatusValue>("ALL");
   const [sortBy, setSortBy] = useState<"order" | "title">("order");
 
   // Project form state
@@ -116,8 +121,8 @@ export function ProjectsManager({
     String(projects.length + 1).padStart(2, "0")
   );
   const [category, setCategory] = useState("");
-  const [sectionType, setSectionType] = useState<ProjectSection>(
-    ProjectSection.SELECTED_WORK
+  const [sectionType, setSectionType] = useState<ProjectSectionValue>(
+    PROJECT_SECTION.SELECTED_WORK
   );
   const [layoutSize, setLayoutSize] = useState("standard");
   const [role, setRole] = useState("");
@@ -130,7 +135,7 @@ export function ProjectsManager({
   const [challenges, setChallenges] = useState("");
   const [solutions, setSolutions] = useState("");
   const [outcomes, setOutcomes] = useState("");
-  const [status, setStatus] = useState<ContentStatus>(ContentStatus.DRAFT);
+  const [status, setStatus] = useState<ContentStatusValue>(CONTENT_STATUS.DRAFT);
   const [featured, setFeatured] = useState(true);
   const [sortOrder, setSortOrder] = useState(String(projects.length + 1));
   const [selectedTechIds, setSelectedTechIds] = useState<string[]>([]);
@@ -155,7 +160,7 @@ export function ProjectsManager({
     setSlug("");
     setNumber(String(projects.length + 1).padStart(2, "0"));
     setCategory("");
-    setSectionType(ProjectSection.SELECTED_WORK);
+    setSectionType(PROJECT_SECTION.SELECTED_WORK);
     setLayoutSize("standard");
     setRole("");
     setYear("");
@@ -167,7 +172,7 @@ export function ProjectsManager({
     setChallenges("");
     setSolutions("");
     setOutcomes("");
-    setStatus(ContentStatus.DRAFT);
+    setStatus(CONTENT_STATUS.DRAFT);
     setFeatured(true);
     setSortOrder(String(projects.length + 1));
     setSelectedTechIds([]);
@@ -473,14 +478,14 @@ export function ProjectsManager({
                       id="proj-section"
                       value={sectionType}
                       onChange={(e) =>
-                        setSectionType(e.target.value as ProjectSection)
+                        setSectionType(e.target.value as ProjectSectionValue)
                       }
                       className={adminInputClass}
                     >
-                      <option value={ProjectSection.SELECTED_WORK}>
+                      <option value={PROJECT_SECTION.SELECTED_WORK}>
                         SELECTED_WORK
                       </option>
-                      <option value={ProjectSection.PLAYGROUND}>
+                      <option value={PROJECT_SECTION.PLAYGROUND}>
                         PLAYGROUND
                       </option>
                     </select>
@@ -494,13 +499,13 @@ export function ProjectsManager({
                       id="proj-status"
                       value={status}
                       onChange={(e) =>
-                        setStatus(e.target.value as ContentStatus)
+                        setStatus(e.target.value as ContentStatusValue)
                       }
                       className={adminInputClass}
                     >
-                      <option value={ContentStatus.DRAFT}>DRAFT</option>
-                      <option value={ContentStatus.PUBLISHED}>PUBLISHED</option>
-                      <option value={ContentStatus.ARCHIVED}>ARCHIVED</option>
+                      <option value={CONTENT_STATUS.DRAFT}>DRAFT</option>
+                      <option value={CONTENT_STATUS.PUBLISHED}>PUBLISHED</option>
+                      <option value={CONTENT_STATUS.ARCHIVED}>ARCHIVED</option>
                     </select>
                   </div>
 
@@ -942,27 +947,27 @@ export function ProjectsManager({
                 aria-label="Filter by section"
                 value={sectionFilter}
                 onChange={(e) =>
-                  setSectionFilter(e.target.value as "ALL" | ProjectSection)
+                  setSectionFilter(e.target.value as "ALL" | ProjectSectionValue)
                 }
                 className="min-h-[40px] rounded-[6px] border border-border-subtle bg-[#111111] px-3 text-xs font-medium uppercase tracking-[0.12em] text-secondary"
               >
                 <option value="ALL">All Sections</option>
-                <option value={ProjectSection.SELECTED_WORK}>Selected Work</option>
-                <option value={ProjectSection.PLAYGROUND}>Playground</option>
+                <option value={PROJECT_SECTION.SELECTED_WORK}>Selected Work</option>
+                <option value={PROJECT_SECTION.PLAYGROUND}>Playground</option>
               </select>
 
               <select
                 aria-label="Filter by status"
                 value={statusFilter}
                 onChange={(e) =>
-                  setStatusFilter(e.target.value as "ALL" | ContentStatus)
+                  setStatusFilter(e.target.value as "ALL" | ContentStatusValue)
                 }
                 className="min-h-[40px] rounded-[6px] border border-border-subtle bg-[#111111] px-3 text-xs font-medium uppercase tracking-[0.12em] text-secondary"
               >
                 <option value="ALL">All Status</option>
-                <option value={ContentStatus.PUBLISHED}>PUBLISHED</option>
-                <option value={ContentStatus.DRAFT}>DRAFT</option>
-                <option value={ContentStatus.ARCHIVED}>ARCHIVED</option>
+                <option value={CONTENT_STATUS.PUBLISHED}>PUBLISHED</option>
+                <option value={CONTENT_STATUS.DRAFT}>DRAFT</option>
+                <option value={CONTENT_STATUS.ARCHIVED}>ARCHIVED</option>
               </select>
 
               <select
@@ -1017,7 +1022,7 @@ export function ProjectsManager({
                           </span>
                           <StatusBadge status={project.status} />
                           <span className="rounded-[4px] border border-border-subtle bg-[#111111] px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-secondary">
-                            {project.sectionType === ProjectSection.SELECTED_WORK
+                            {project.sectionType === PROJECT_SECTION.SELECTED_WORK
                               ? "Selected Work"
                               : "Playground"}
                           </span>
@@ -1032,7 +1037,7 @@ export function ProjectsManager({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      {project.status === ContentStatus.PUBLISHED ? (
+                      {project.status === CONTENT_STATUS.PUBLISHED ? (
                         <Link
                           href={`/works/${project.slug}`}
                           target="_blank"
@@ -1049,9 +1054,9 @@ export function ProjectsManager({
                         onClick={() =>
                           startTransition(async () => {
                             const nextStatus =
-                              project.status === ContentStatus.PUBLISHED
-                                ? ContentStatus.DRAFT
-                                : ContentStatus.PUBLISHED;
+                              project.status === CONTENT_STATUS.PUBLISHED
+                                ? CONTENT_STATUS.DRAFT
+                                : CONTENT_STATUS.PUBLISHED;
                             const res = await updateProjectStatusAction(
                               project.id,
                               nextStatus
@@ -1066,7 +1071,7 @@ export function ProjectsManager({
                         }
                         className="min-h-[36px] rounded-[6px] border border-border-subtle bg-[#111111] px-3 py-1.5 text-xs font-medium text-secondary hover:text-accent"
                       >
-                        {project.status === ContentStatus.PUBLISHED
+                        {project.status === CONTENT_STATUS.PUBLISHED
                           ? "Set Draft"
                           : "Publish"}
                       </button>

@@ -4,6 +4,9 @@ import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { getPortfolioMediaPublicUrl } from "@/lib/storage-url";
+import type { PublicPortrait } from "@/lib/types/cms";
+
+export type { PublicPortrait };
 
 async function withDbRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
   let lastError: unknown;
@@ -26,13 +29,6 @@ async function withDbRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
     }
   }
   throw lastError;
-}
-
-export interface PublicPortrait {
-  id: string;
-  url: string;
-  alt: string;
-  caption: string;
 }
 
 export interface PublicProjectCardData {
