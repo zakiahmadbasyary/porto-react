@@ -1,8 +1,32 @@
 import "server-only";
 import { ContentStatus, ProjectSection } from "@prisma/client";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { getPortfolioMediaPublicUrl } from "@/lib/storage-url";
+
+async function withDbRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
+  let lastError: unknown;
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastError = err;
+      const message = err instanceof Error ? err.message : String(err);
+      const isTransient =
+        message.includes("Can't reach database server") ||
+        message.includes("Timed out fetching a new connection") ||
+        message.includes("ECONNRESET") ||
+        message.includes("ETIMEDOUT");
+
+      if (!isTransient || i === attempts) {
+        throw err;
+      }
+      await new Promise((resolve) => setTimeout(resolve, i * 600));
+    }
+  }
+  throw lastError;
+}
 
 export interface PublicPortrait {
   id: string;
@@ -110,16 +134,18 @@ function mapProjectRecord(project: {
   };
 }
 
-export async function getPublicSiteSettings(): Promise<Record<string, string>> {
-  const rows = await prisma.siteSetting.findMany();
-  const map: Record<string, string> = {};
-  for (const row of rows) {
-    map[row.key] = row.value;
+export const getPublicSiteSettings = cache(
+  async (): Promise<Record<string, string>> => {
+    const rows = await withDbRetry(() => prisma.siteSetting.findMany());
+    const map: Record<string, string> = {};
+    for (const row of rows) {
+      map[row.key] = row.value;
+    }
+    return map;
   }
-  return map;
-}
+);
 
-export async function getPublicShellData() {
+export const getPublicShellData = cache(async () => {
   if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) {
     return {
       profile: null,
@@ -129,21 +155,23 @@ export async function getPublicShellData() {
   }
 
   try {
-    await prisma.$connect();
-    const [profile, socialLinks, settings] = await Promise.all([
-      prisma.profile.findFirst({ orderBy: { createdAt: "asc" } }),
-      prisma.socialLink.findMany({
+    return await withDbRetry(async () => {
+      await prisma.$connect();
+      const profile = await prisma.profile.findFirst({
+        orderBy: { createdAt: "asc" },
+      });
+      const socialLinks = await prisma.socialLink.findMany({
         where: { isActive: true },
         orderBy: { sortOrder: "asc" },
-      }),
-      getPublicSiteSettings(),
-    ]);
+      });
+      const settings = await getPublicSiteSettings();
 
-    return {
-      profile,
-      socialLinks,
-      settings,
-    };
+      return {
+        profile,
+        socialLinks,
+        settings,
+      };
+    });
   } catch {
     return {
       profile: null,
@@ -151,28 +179,118 @@ export async function getPublicShellData() {
       settings: {} as Record<string, string>,
     };
   }
+});
+
+export const getPublicHomepageData = cache(async () => {
+  return withDbRetry(async () => {
+    await prisma.$connect();
+
+    const [profile, publishedProjects, skillCategories] = await Promise.all([
+      prisma.profile.findFirst({
+        orderBy: { createdAt: "asc" },
+        include: {
+          portraits: {
+            orderBy: { sortOrder: "asc" },
+          },
+        },
+      }),
+      prisma.project.findMany({
+        where: { status: ContentStatus.PUBLISHED },
+        orderBy: { sortOrder: "asc" },
+        include: {
+          images: { orderBy: { sortOrder: "asc" } },
+          technologies: {
+            orderBy: { sortOrder: "asc" },
+            include: { technology: true },
+          },
+        },
+      }),
+      prisma.skillCategory.findMany({
+        orderBy: { sortOrder: "asc" },
+        include: {
+          skills: {
+            where: { status: ContentStatus.PUBLISHED },
+            orderBy: { sortOrder: "asc" },
+          },
+        },
+      }),
+    ]);
+
+    const [experiences, educations, certificates, socialLinks, settings] =
+      await Promise.all([
+        prisma.experience.findMany({
+          where: { isPublished: true },
+          orderBy: { sortOrder: "asc" },
+        }),
+        prisma.education.findMany({
+          where: { isPublished: true },
+          orderBy: { sortOrder: "asc" },
+        }),
+        prisma.certificate.findMany({
+          where: { isPublished: true },
+          orderBy: { sortOrder: "asc" },
+        }),
+        prisma.socialLink.findMany({
+          where: { isActive: true },
+          orderBy: { sortOrder: "asc" },
+        }),
+        getPublicSiteSettings(),
+      ]);
+
+    const mappedProjects = publishedProjects.map(mapProjectRecord);
+    const selectedWorks = mappedProjects.filter(
+      (p) => p.sectionType === ProjectSection.SELECTED_WORK
+    );
+    const playgroundWorks = mappedProjects.filter(
+      (p) => p.sectionType === ProjectSection.PLAYGROUND
+    );
+
+    const portraits: PublicPortrait[] = (profile?.portraits ?? []).map(
+      (p) => ({
+        id: p.id,
+        url: getPortfolioMediaPublicUrl(p.storagePath),
+        alt: p.alt,
+        caption: p.caption ?? "",
+      })
+    );
+
+    return {
+      profile: profile
+        ? {
+            ...profile,
+            cvUrl: profile.cvPath
+              ? getPortfolioMediaPublicUrl(profile.cvPath)
+              : null,
+            portraits,
+          }
+        : null,
+      selectedWorks,
+      playgroundWorks,
+      skillCategories: skillCategories.filter((cat) => cat.skills.length > 0),
+      experiences: experiences.map((exp) => ({
+        ...exp,
+        responsibilities: parseJsonStringArray(exp.responsibilities),
+      })),
+      educations,
+      certificates,
+      socialLinks,
+      settings,
+    };
+  });
+});
+
+export async function getPublicPublishedProjectSlugs(): Promise<string[]> {
+  const rows = await withDbRetry(() =>
+    prisma.project.findMany({
+      where: { status: ContentStatus.PUBLISHED },
+      select: { slug: true },
+    })
+  );
+  return rows.map((r) => r.slug);
 }
 
-export async function getPublicHomepageData() {
-  await prisma.$connect();
-  const [
-    profile,
-    publishedProjects,
-    skillCategories,
-    experiences,
-    educations,
-    certificates,
-    socialLinks,
-    settings,
-  ] = await Promise.all([
-    prisma.profile.findFirst({
-      orderBy: { createdAt: "asc" },
-      include: {
-        portraits: {
-          orderBy: { sortOrder: "asc" },
-        },
-      },
-    }),
+export async function getPublicProjectBySlug(slug: string) {
+  const allPublished = await withDbRetry(() =>
     prisma.project.findMany({
       where: { status: ContentStatus.PUBLISHED },
       orderBy: { sortOrder: "asc" },
@@ -183,94 +301,8 @@ export async function getPublicHomepageData() {
           include: { technology: true },
         },
       },
-    }),
-    prisma.skillCategory.findMany({
-      orderBy: { sortOrder: "asc" },
-      include: {
-        skills: {
-          where: { status: ContentStatus.PUBLISHED },
-          orderBy: { sortOrder: "asc" },
-        },
-      },
-    }),
-    prisma.experience.findMany({
-      where: { isPublished: true },
-      orderBy: { sortOrder: "asc" },
-    }),
-    prisma.education.findMany({
-      where: { isPublished: true },
-      orderBy: { sortOrder: "asc" },
-    }),
-    prisma.certificate.findMany({
-      where: { isPublished: true },
-      orderBy: { sortOrder: "asc" },
-    }),
-    prisma.socialLink.findMany({
-      where: { isActive: true },
-      orderBy: { sortOrder: "asc" },
-    }),
-    getPublicSiteSettings(),
-  ]);
-
-  const mappedProjects = publishedProjects.map(mapProjectRecord);
-  const selectedWorks = mappedProjects.filter(
-    (p) => p.sectionType === ProjectSection.SELECTED_WORK
+    })
   );
-  const playgroundWorks = mappedProjects.filter(
-    (p) => p.sectionType === ProjectSection.PLAYGROUND
-  );
-
-  const portraits: PublicPortrait[] = (profile?.portraits ?? []).map((p) => ({
-    id: p.id,
-    url: getPortfolioMediaPublicUrl(p.storagePath),
-    alt: p.alt,
-    caption: p.caption ?? "",
-  }));
-
-  return {
-    profile: profile
-      ? {
-          ...profile,
-          cvUrl: profile.cvPath
-            ? getPortfolioMediaPublicUrl(profile.cvPath)
-            : null,
-          portraits,
-        }
-      : null,
-    selectedWorks,
-    playgroundWorks,
-    skillCategories: skillCategories.filter((cat) => cat.skills.length > 0),
-    experiences: experiences.map((exp) => ({
-      ...exp,
-      responsibilities: parseJsonStringArray(exp.responsibilities),
-    })),
-    educations,
-    certificates,
-    socialLinks,
-    settings,
-  };
-}
-
-export async function getPublicPublishedProjectSlugs(): Promise<string[]> {
-  const rows = await prisma.project.findMany({
-    where: { status: ContentStatus.PUBLISHED },
-    select: { slug: true },
-  });
-  return rows.map((r) => r.slug);
-}
-
-export async function getPublicProjectBySlug(slug: string) {
-  const allPublished = await prisma.project.findMany({
-    where: { status: ContentStatus.PUBLISHED },
-    orderBy: { sortOrder: "asc" },
-    include: {
-      images: { orderBy: { sortOrder: "asc" } },
-      technologies: {
-        orderBy: { sortOrder: "asc" },
-        include: { technology: true },
-      },
-    },
-  });
 
   const index = allPublished.findIndex((p) => p.slug === slug);
   if (index === -1) {
