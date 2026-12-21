@@ -60,53 +60,135 @@ export async function checkMediaUsage(storagePath: string): Promise<string[]> {
   return usageMap.get(normalized) ?? [];
 }
 
+const LIST_PAGE_SIZE = 100;
+const MAX_FOLDER_DEPTH = 8;
+
+async function listStoragePrefixRecursively(params: {
+  supabase: ReturnType<typeof getSupabaseAdminClient>;
+  rootFolder: StorageFolder;
+  currentPrefix: string;
+  usageMap: Map<string, string[]>;
+  items: MediaAssetItem[];
+  errors: string[];
+  depth?: number;
+}): Promise<void> {
+  const {
+    supabase,
+    rootFolder,
+    currentPrefix,
+    usageMap,
+    items,
+    errors,
+    depth = 0,
+  } = params;
+
+  if (depth > MAX_FOLDER_DEPTH) {
+    errors.push(`Skipped "${currentPrefix}": maximum folder depth exceeded.`);
+    return;
+  }
+
+  let offset = 0;
+
+  while (true) {
+    const { data, error } = await supabase.storage
+      .from(PORTFOLIO_MEDIA_BUCKET)
+      .list(currentPrefix, {
+        limit: LIST_PAGE_SIZE,
+        offset,
+        sortBy: { column: "created_at", order: "desc" },
+      });
+
+    if (error) {
+      errors.push(
+        `Could not list bucket folder "${currentPrefix}": ${error.message}`
+      );
+      return;
+    }
+
+    const entries = data ?? [];
+    if (entries.length === 0) {
+      return;
+    }
+
+    for (const entry of entries) {
+      const cleanName = entry.name?.trim().replace(/^\/+|\/+$/g, "") ?? "";
+      if (!cleanName || cleanName === ".emptyFolderPlaceholder") {
+        continue;
+      }
+
+      const fullPath = `${currentPrefix}/${cleanName}`;
+
+      // Supabase Storage represents nested folders with id === null
+      if (!entry.id) {
+        await listStoragePrefixRecursively({
+          supabase,
+          rootFolder,
+          currentPrefix: fullPath,
+          usageMap,
+          items,
+          errors,
+          depth: depth + 1,
+        });
+        continue;
+      }
+
+      const metadata = entry.metadata as
+        | { mimetype?: string; size?: number }
+        | undefined;
+
+      items.push({
+        storagePath: fullPath,
+        folder: rootFolder,
+        name: cleanName,
+        publicUrl: getPortfolioMediaPublicUrl(fullPath),
+        mimeType: metadata?.mimetype ?? null,
+        sizeBytes: typeof metadata?.size === "number" ? metadata.size : null,
+        updatedAt: entry.updated_at ?? entry.created_at ?? null,
+        inUseBy: usageMap.get(fullPath) ?? [],
+      });
+    }
+
+    if (entries.length < LIST_PAGE_SIZE) {
+      return;
+    }
+
+    offset += entries.length;
+  }
+}
+
 export async function listPortfolioMedia(
   filterFolder?: StorageFolder
 ): Promise<{ items: MediaAssetItem[]; storageError?: string }> {
   const foldersToList = filterFolder ? [filterFolder] : [...STORAGE_FOLDERS];
   const usageMap = await getMediaUsageMap();
   const items: MediaAssetItem[] = [];
+  const errors: string[] = [];
 
   try {
     const supabase = getSupabaseAdminClient();
 
     for (const folder of foldersToList) {
-      const { data, error } = await supabase.storage
-        .from(PORTFOLIO_MEDIA_BUCKET)
-        .list(folder, {
-          limit: 100,
-          sortBy: { column: "created_at", order: "desc" },
-        });
-
-      if (error) {
-        return {
-          items,
-          storageError: `Could not list bucket folder "${folder}": ${error.message}`,
-        };
-      }
-
-      for (const entry of data ?? []) {
-        // Skip virtual folder placeholders
-        if (!entry.id || entry.name === ".emptyFolderPlaceholder") continue;
-        const storagePath = `${folder}/${entry.name}`;
-        const metadata = entry.metadata as
-          | { mimetype?: string; size?: number }
-          | undefined;
-
-        items.push({
-          storagePath,
-          folder,
-          name: entry.name,
-          publicUrl: getPortfolioMediaPublicUrl(storagePath),
-          mimeType: metadata?.mimetype ?? null,
-          sizeBytes: typeof metadata?.size === "number" ? metadata.size : null,
-          updatedAt: entry.updated_at ?? entry.created_at ?? null,
-          inUseBy: usageMap.get(storagePath) ?? [],
-        });
-      }
+      await listStoragePrefixRecursively({
+        supabase,
+        rootFolder: folder,
+        currentPrefix: folder,
+        usageMap,
+        items,
+        errors,
+      });
     }
 
-    return { items };
+    items.sort((a, b) => {
+      const timeA = a.updatedAt ? Date.parse(a.updatedAt) : 0;
+      const timeB = b.updatedAt ? Date.parse(b.updatedAt) : 0;
+      if (timeB !== timeA) return timeB - timeA;
+      return a.storagePath.localeCompare(b.storagePath);
+    });
+
+    return {
+      items,
+      storageError: errors.length > 0 ? errors.join(" | ") : undefined,
+    };
   } catch (err) {
     return {
       items,

@@ -28,9 +28,8 @@ export function MediaManager({
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [feedback, setFeedback] = useState<{ success?: string; error?: string }>({
-    error: storageError,
-  });
+  const [feedback, setFeedback] = useState<{ success?: string; error?: string }>({});
+  const activeError = feedback.error ?? storageError;
 
   const [activeFolder, setActiveFolder] = useState<"ALL" | StorageFolder>("ALL");
   const [search, setSearch] = useState("");
@@ -92,7 +91,7 @@ export function MediaManager({
         description="Upload and manage portfolio-media bucket assets (JPEG, PNG, WebP, PDF up to 5 MB). Files referenced in database records are protected from deletion."
       />
 
-      <ActionFeedback success={feedback.success} error={feedback.error} />
+      <ActionFeedback success={feedback.success} error={activeError} />
 
       {/* Upload Form */}
       <form
@@ -201,11 +200,27 @@ export function MediaManager({
 
       {/* Assets Grid */}
       {filtered.length === 0 ? (
-        <div className="rounded-[6px] border border-border-subtle bg-surface p-10 text-center text-sm text-muted">
-          No uploaded files found in Supabase bucket{" "}
-          <span className="text-primary">portfolio-media</span>. Upload a file
-          above to get started.
-        </div>
+        storageError && items.length === 0 ? (
+          <div className="rounded-[6px] border border-red-500/40 bg-red-500/10 p-10 text-center text-sm text-red-200">
+            Could not load files from Supabase bucket{" "}
+            <span className="font-semibold">portfolio-media</span>. Check the
+            error banner above and verify your Supabase URL and{" "}
+            <code className="text-xs">SUPABASE_SERVICE_ROLE_KEY</code>{" "}
+            configuration.
+          </div>
+        ) : (
+          <div className="rounded-[6px] border border-border-subtle bg-surface p-10 text-center text-sm text-muted">
+            {items.length === 0 ? (
+              <>
+                No uploaded files found in Supabase bucket{" "}
+                <span className="text-primary">portfolio-media</span>. Upload a
+                file above to get started.
+              </>
+            ) : (
+              "No files match the selected folder filter or search query."
+            )}
+          </div>
+        )
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((item) => {
@@ -213,6 +228,9 @@ export function MediaManager({
               item.mimeType === "application/pdf" ||
               item.name.toLowerCase().endsWith(".pdf");
             const isInUse = item.inUseBy.length > 0;
+            const relativeSubPath = item.storagePath.startsWith(`${item.folder}/`)
+              ? item.storagePath.slice(item.folder.length + 1)
+              : item.storagePath;
 
             return (
               <article
@@ -256,7 +274,7 @@ export function MediaManager({
                       title={item.storagePath}
                       className="truncate text-sm font-medium text-primary"
                     >
-                      {item.name}
+                      {relativeSubPath}
                     </p>
 
                     {isInUse ? (
