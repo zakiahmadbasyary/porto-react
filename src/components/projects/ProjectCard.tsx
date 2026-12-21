@@ -1,11 +1,11 @@
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import type { ProjectItem } from "@/data/projects";
+import type { PublicProjectCardData } from "@/lib/services/public-portfolio";
 import { cn } from "@/lib/utils";
 
 interface ProjectCardProps {
-  project: ProjectItem;
+  project: PublicProjectCardData;
   priority?: boolean;
   className?: string;
   aspectClass?: string;
@@ -28,7 +28,6 @@ export function ProjectCard({
         href={`/works/${project.slug}`}
         className="flex h-full flex-col focus-visible:outline-offset-[-2px]"
       >
-        {/* Cover preview */}
         <div
           className={cn(
             "relative w-full overflow-hidden border-b border-border-subtle bg-[#141414]",
@@ -36,8 +35,8 @@ export function ProjectCard({
           )}
         >
           <Image
-            src={project.image}
-            alt={project.imageAlt}
+            src={project.coverUrl}
+            alt={project.coverAlt}
             fill
             priority={priority}
             loading={priority ? "eager" : "lazy"}
@@ -46,7 +45,6 @@ export function ProjectCard({
           />
         </div>
 
-        {/* Card editorial content */}
         <div className="flex flex-1 flex-col justify-between gap-6 p-6 md:p-8">
           <div className="space-y-4">
             <div className="flex items-baseline justify-between gap-4">
@@ -72,7 +70,7 @@ export function ProjectCard({
               aria-label={`Technologies used in ${project.title}`}
               className="flex flex-wrap gap-2"
             >
-              {project.tech.map((item) => (
+              {project.technologies.map((item) => (
                 <li
                   key={item}
                   className="rounded-[4px] border border-border-subtle bg-[#141414] px-2.5 py-1 text-xs font-medium text-secondary"

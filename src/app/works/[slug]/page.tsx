@@ -2,31 +2,35 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProjectDetail } from "@/components/projects/ProjectDetail";
 import {
-  getAdjacentProjects,
-  getProjectBySlug,
-  projects,
-} from "@/data/projects";
+  getPublicProjectBySlug,
+  getPublicPublishedProjectSlugs,
+} from "@/lib/services/public-portfolio";
+
+export const revalidate = 60;
+export const dynamicParams = true;
 
 interface WorkDetailPageProps {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  return projects.map((project) => ({ slug: project.slug }));
+  const slugs = await getPublicPublishedProjectSlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
   params,
 }: WorkDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const result = await getPublicProjectBySlug(slug);
 
-  if (!project) {
+  if (!result) {
     return {
       title: "Project Not Found",
     };
   }
 
+  const { project } = result;
   return {
     title: project.title,
     description: project.summary,
@@ -35,8 +39,8 @@ export async function generateMetadata({
       description: project.summary,
       images: [
         {
-          url: project.image,
-          alt: project.imageAlt,
+          url: project.coverUrl,
+          alt: project.coverAlt,
         },
       ],
     },
@@ -45,13 +49,17 @@ export async function generateMetadata({
 
 export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const result = await getPublicProjectBySlug(slug);
 
-  if (!project) {
+  if (!result) {
     notFound();
   }
 
-  const { previous, next } = getAdjacentProjects(slug);
-
-  return <ProjectDetail project={project} previous={previous} next={next} />;
+  return (
+    <ProjectDetail
+      project={result.project}
+      previous={result.previous}
+      next={result.next}
+    />
+  );
 }

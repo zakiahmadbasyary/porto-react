@@ -2,11 +2,42 @@ import { ArrowUpRight, FileText, GraduationCap } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { PortraitGallery } from "@/components/sections/PortraitGallery";
 import { EditorialLink } from "@/components/ui/Button";
+import { MarkdownContent } from "@/components/ui/MarkdownContent";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { profile } from "@/data/profile";
+import type { PublicPortrait } from "@/lib/services/public-portfolio";
 
-export function About() {
+interface EducationItem {
+  id: string;
+  degree: string;
+  institution: string;
+  period: string;
+  note: string | null;
+}
+
+interface AboutProps {
+  indexLabel: string;
+  title: string;
+  supportingTagline: string;
+  aboutBio: string;
+  fieldNoteLabel: string;
+  fieldNoteText: string;
+  cvUrl: string | null;
+  portraits: PublicPortrait[];
+  educations: EducationItem[];
+}
+
+export function About({
+  indexLabel,
+  title,
+  supportingTagline,
+  aboutBio,
+  fieldNoteLabel,
+  fieldNoteText,
+  cvUrl,
+  portraits,
+  educations,
+}: AboutProps) {
   return (
     <section
       id="about"
@@ -16,97 +47,76 @@ export function About() {
       <Container className="space-y-14 md:space-y-20">
         <Reveal>
           <SectionHeading
-            indexLabel="02 / About"
-            title="A little about me."
-            description={profile.supportingTagline}
+            indexLabel={indexLabel}
+            title={title}
+            description={supportingTagline}
           />
         </Reveal>
 
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Portrait column */}
           <Reveal className="lg:col-span-5" delay={0.05}>
-            <PortraitGallery />
+            <PortraitGallery portraits={portraits} />
           </Reveal>
 
-          {/* Editorial bio column */}
           <Reveal
             className="flex flex-col justify-between gap-10 lg:col-span-7"
             delay={0.12}
           >
-            <div className="space-y-6 text-base leading-relaxed text-secondary md:text-lg">
-              <p className="text-xl font-medium leading-snug text-primary md:text-2xl">
-                I&apos;m Zaki, a Data Analyst and Web Developer who enjoys
-                turning raw data and ideas into clear, practical solutions.
-              </p>
+            <MarkdownContent content={aboutBio} />
 
-              <p>
-                My work sits at the intersection of data analytics, machine
-                learning, and web development — from preprocessing datasets,
-                running exploratory analysis, and building interactive
-                dashboards to developing responsive web applications.
-              </p>
-
-              <p>
-                I enjoy working across the full flow of a problem: exploring
-                data with Python and SQL, visualizing insights in Tableau,
-                training computer vision and NLP models, and building clean
-                interfaces on the web.
-              </p>
-
-              <p>
-                For me, good work isn&apos;t just about writing code or
-                training models. It&apos;s about making insights and tools
-                genuinely useful.
-              </p>
-            </div>
-
-            {/* Personal note */}
             <div className="space-y-1.5 border-y border-border-subtle py-6">
               <p className="text-xs font-medium uppercase tracking-[0.16em] text-accent">
-                Field Note
+                {fieldNoteLabel}
               </p>
-              <p className="text-sm text-secondary">
-                Casual, practical, and endlessly curious about software,
-                data, and product craft.
-              </p>
+              <p className="text-sm text-secondary">{fieldNoteText}</p>
             </div>
 
-            {/* Verified Education + CV CTA */}
             <div className="space-y-6">
-              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-muted">
-                <GraduationCap className="h-4 w-4 text-accent" aria-hidden="true" />
-                <span>Education</span>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {profile.education.map((edu) => (
-                  <div
-                    key={edu.institution}
-                    className="rounded-[6px] border border-border-subtle bg-surface p-5 space-y-2"
-                  >
-                    <p className="text-xs font-medium uppercase tracking-[0.14em] text-accent">
-                      {edu.period}
-                    </p>
-                    <h3 className="font-display text-lg font-semibold text-primary">
-                      {edu.degree}
-                    </h3>
-                    <p className="text-sm font-medium text-secondary">
-                      {edu.institution}
-                    </p>
-                    <p className="text-xs leading-relaxed text-muted">
-                      {edu.note}
-                    </p>
+              {educations.length > 0 ? (
+                <>
+                  <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-muted">
+                    <GraduationCap
+                      className="h-4 w-4 text-accent"
+                      aria-hidden="true"
+                    />
+                    <span>Education</span>
                   </div>
-                ))}
-              </div>
 
-              <div className="pt-2">
-                <EditorialLink href={profile.cvUrl} external variant="secondary">
-                  <FileText className="h-4 w-4" aria-hidden="true" />
-                  <span>Download Full CV</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </EditorialLink>
-              </div>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {educations.map((edu) => (
+                      <div
+                        key={edu.id}
+                        className="space-y-2 rounded-[6px] border border-border-subtle bg-surface p-5"
+                      >
+                        <p className="text-xs font-medium uppercase tracking-[0.14em] text-accent">
+                          {edu.period}
+                        </p>
+                        <h3 className="font-display text-lg font-semibold text-primary">
+                          {edu.degree}
+                        </h3>
+                        <p className="text-sm font-medium text-secondary">
+                          {edu.institution}
+                        </p>
+                        {edu.note ? (
+                          <p className="text-xs leading-relaxed text-muted">
+                            {edu.note}
+                          </p>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : null}
+
+              {cvUrl ? (
+                <div className="pt-2">
+                  <EditorialLink href={cvUrl} external variant="secondary">
+                    <FileText className="h-4 w-4" aria-hidden="true" />
+                    <span>Download Full CV</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </EditorialLink>
+                </div>
+              ) : null}
             </div>
           </Reveal>
         </div>

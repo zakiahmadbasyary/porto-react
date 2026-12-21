@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Container } from "@/components/layout/Container";
-import { profile } from "@/data/profile";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -15,7 +14,12 @@ const NAV_ITEMS = [
   { id: "contact", label: "Contact", href: "/#contact" },
 ] as const;
 
-export function Navbar() {
+interface NavbarProps {
+  wordmark: string;
+  status: string;
+}
+
+export function Navbar({ wordmark, status }: NavbarProps) {
   const pathname = usePathname();
   const isHomePage = pathname === "/";
   const isWorkDetail = pathname.startsWith("/works");
@@ -99,18 +103,15 @@ export function Navbar() {
             href="/"
             className="font-display text-base font-bold tracking-[-0.03em] text-primary transition-colors hover:text-accent sm:text-lg"
           >
-            {profile.wordmark}
+            {wordmark}
           </Link>
 
           <span className="hidden items-center rounded-full border border-border-subtle bg-surface px-3 py-1 text-[11px] font-medium uppercase tracking-[0.12em] text-secondary lg:inline-flex">
-            <span>{profile.status}</span>
+            <span>{status}</span>
           </span>
         </div>
 
-        <nav
-          aria-label="Primary"
-          className="hidden items-center gap-8 md:flex"
-        >
+        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
           {NAV_ITEMS.map((item) => {
             const isActive = currentActive === item.id;
             return (
@@ -160,7 +161,7 @@ export function Navbar() {
           className="border-t border-border-subtle bg-[#111111]/95 px-5 py-6 backdrop-blur-md md:hidden"
         >
           <div className="mb-5 text-xs font-medium uppercase tracking-[0.14em] text-secondary">
-            <span>{profile.status}</span>
+            <span>{status}</span>
           </div>
           <ul className="flex flex-col gap-2">
             {NAV_ITEMS.map((item) => {

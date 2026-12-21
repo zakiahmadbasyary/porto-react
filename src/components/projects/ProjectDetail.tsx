@@ -1,16 +1,17 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, ExternalLink } from "lucide-react";
-import { GitHubIcon } from "@/components/ui/SocialIcons";
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/layout/Container";
 import { EditorialLink } from "@/components/ui/Button";
+import { MarkdownContent } from "@/components/ui/MarkdownContent";
 import { Reveal } from "@/components/ui/Reveal";
-import type { ProjectItem } from "@/data/projects";
+import { GitHubIcon } from "@/components/ui/SocialIcons";
+import type { PublicProjectCardData } from "@/lib/services/public-portfolio";
 
 interface ProjectDetailProps {
-  project: ProjectItem;
-  previous: ProjectItem | null;
-  next: ProjectItem | null;
+  project: PublicProjectCardData;
+  previous: PublicProjectCardData | null;
+  next: PublicProjectCardData | null;
 }
 
 export function ProjectDetail({
@@ -18,10 +19,13 @@ export function ProjectDetail({
   previous,
   next,
 }: ProjectDetailProps) {
+  const additionalGallery = project.gallery.filter(
+    (img) => img.url !== project.coverUrl
+  );
+
   return (
     <article className="pb-24 pt-32 md:pb-32 md:pt-40">
       <Container className="space-y-16 md:space-y-24">
-        {/* Top back link + header */}
         <header className="space-y-10">
           <Reveal immediate>
             <Link
@@ -52,7 +56,6 @@ export function ProjectDetail({
                 </p>
               </div>
 
-              {/* Verified metadata & external links */}
               <div className="flex flex-col gap-6 lg:col-span-4 lg:items-end lg:text-right">
                 {(project.role || project.year) ? (
                   <div className="space-y-3">
@@ -80,15 +83,15 @@ export function ProjectDetail({
                 ) : null}
 
                 <div className="flex flex-wrap gap-3 lg:justify-end">
-                  {project.demo ? (
-                    <EditorialLink href={project.demo} external variant="primary">
+                  {project.demoUrl ? (
+                    <EditorialLink href={project.demoUrl} external variant="primary">
                       <span>Live Demo</span>
                       <ExternalLink className="h-4 w-4" aria-hidden="true" />
                     </EditorialLink>
                   ) : null}
-                  {project.github ? (
+                  {project.githubUrl ? (
                     <EditorialLink
-                      href={project.github}
+                      href={project.githubUrl}
                       external
                       variant="secondary"
                     >
@@ -103,13 +106,12 @@ export function ProjectDetail({
           </Reveal>
         </header>
 
-        {/* Project preview */}
         <Reveal immediate delay={0.12}>
           <figure className="overflow-hidden rounded-[8px] border border-border-subtle bg-surface">
             <div className="relative aspect-[16/9] w-full bg-[#141414]">
               <Image
-                src={project.image}
-                alt={project.imageAlt}
+                src={project.coverUrl}
+                alt={project.coverAlt}
                 fill
                 priority
                 sizes="(max-width: 768px) 100vw, 90vw"
@@ -122,7 +124,6 @@ export function ProjectDetail({
           </figure>
         </Reveal>
 
-        {/* Editorial Case Study Body */}
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="space-y-12 lg:col-span-8">
             <Reveal>
@@ -130,15 +131,11 @@ export function ProjectDetail({
                 <h2 className="font-display text-2xl font-semibold text-primary md:text-3xl">
                   Overview
                 </h2>
-                <div className="space-y-4 text-base leading-relaxed text-secondary md:text-lg">
-                  {project.overview.map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
-                  ))}
-                </div>
+                <MarkdownContent content={project.overview} />
               </section>
             </Reveal>
 
-            {project.highlights && project.highlights.length > 0 ? (
+            {project.highlights.length > 0 ? (
               <Reveal delay={0.05}>
                 <section className="space-y-4 border-t border-border-subtle pt-10">
                   <h2 className="font-display text-2xl font-semibold text-primary md:text-3xl">
@@ -161,6 +158,77 @@ export function ProjectDetail({
                 </section>
               </Reveal>
             ) : null}
+
+            {(project.challenges || project.solutions) ? (
+              <Reveal delay={0.08}>
+                <section className="space-y-6 border-t border-border-subtle pt-10">
+                  <h2 className="font-display text-2xl font-semibold text-primary md:text-3xl">
+                    Challenges &amp; Solutions
+                  </h2>
+                  {project.challenges ? (
+                    <div className="space-y-2">
+                      <h3 className="text-xs font-medium uppercase tracking-[0.16em] text-accent">
+                        Challenges
+                      </h3>
+                      <MarkdownContent content={project.challenges} />
+                    </div>
+                  ) : null}
+                  {project.solutions ? (
+                    <div className="space-y-2">
+                      <h3 className="text-xs font-medium uppercase tracking-[0.16em] text-accent">
+                        Solutions
+                      </h3>
+                      <MarkdownContent content={project.solutions} />
+                    </div>
+                  ) : null}
+                </section>
+              </Reveal>
+            ) : null}
+
+            {project.outcomes ? (
+              <Reveal delay={0.1}>
+                <section className="space-y-4 border-t border-border-subtle pt-10">
+                  <h2 className="font-display text-2xl font-semibold text-primary md:text-3xl">
+                    Project Outcome
+                  </h2>
+                  <MarkdownContent content={project.outcomes} />
+                </section>
+              </Reveal>
+            ) : null}
+
+            {additionalGallery.length > 0 ? (
+              <Reveal delay={0.12}>
+                <section className="space-y-6 border-t border-border-subtle pt-10">
+                  <h2 className="font-display text-2xl font-semibold text-primary md:text-3xl">
+                    Gallery
+                  </h2>
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    {additionalGallery.map((img) => (
+                      <figure
+                        key={img.id}
+                        className="overflow-hidden rounded-[6px] border border-border-subtle bg-surface"
+                      >
+                        <div className="relative aspect-[16/10] w-full bg-[#141414]">
+                          <Image
+                            src={img.url}
+                            alt={img.alt}
+                            fill
+                            loading="lazy"
+                            sizes="(max-width: 768px) 100vw, 40vw"
+                            className="object-cover object-top"
+                          />
+                        </div>
+                        {img.caption ? (
+                          <figcaption className="border-t border-border-subtle px-4 py-2.5 text-xs text-muted">
+                            {img.caption}
+                          </figcaption>
+                        ) : null}
+                      </figure>
+                    ))}
+                  </div>
+                </section>
+              </Reveal>
+            ) : null}
           </div>
 
           <aside className="lg:col-span-4">
@@ -176,7 +244,7 @@ export function ProjectDetail({
                 </div>
 
                 <ul className="flex flex-wrap gap-2">
-                  {project.tech.map((item) => (
+                  {project.technologies.map((item) => (
                     <li
                       key={item}
                       className="rounded-[4px] border border-border-subtle bg-[#141414] px-3 py-1.5 text-sm text-primary"
@@ -190,7 +258,6 @@ export function ProjectDetail({
           </aside>
         </div>
 
-        {/* Previous / Next / Back to Works navigation */}
         <nav
           aria-label="Project navigation"
           className="grid grid-cols-1 gap-4 border-t border-border-subtle pt-12 md:grid-cols-3"

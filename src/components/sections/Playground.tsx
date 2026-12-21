@@ -1,14 +1,26 @@
 import { ArrowUpRight, ExternalLink } from "lucide-react";
-import { GitHubIcon } from "@/components/ui/SocialIcons";
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/layout/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { playgroundProjects } from "@/data/projects";
+import { GitHubIcon } from "@/components/ui/SocialIcons";
+import type { PublicProjectCardData } from "@/lib/services/public-portfolio";
 
-export function Playground() {
-  if (playgroundProjects.length === 0) return null;
+interface PlaygroundProps {
+  indexLabel: string;
+  title: string;
+  description: string;
+  projects: PublicProjectCardData[];
+}
+
+export function Playground({
+  indexLabel,
+  title,
+  description,
+  projects,
+}: PlaygroundProps) {
+  if (projects.length === 0) return null;
 
   return (
     <section
@@ -19,14 +31,14 @@ export function Playground() {
       <Container className="space-y-14 md:space-y-20">
         <Reveal>
           <SectionHeading
-            indexLabel="05 / Playground"
-            title="Beyond the usual."
-            description="Smaller builds, university experiments, NLP explorations, and community tools created out of curiosity."
+            indexLabel={indexLabel}
+            title={title}
+            description={description}
           />
         </Reveal>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {playgroundProjects.map((project, index) => (
+          {projects.map((project, index) => (
             <Reveal key={project.slug} delay={index * 0.05}>
               <article className="group flex h-full flex-col justify-between overflow-hidden rounded-[6px] border border-border-subtle bg-surface transition-colors duration-200 hover:border-accent/60 hover:bg-surface-hover">
                 <div>
@@ -35,8 +47,8 @@ export function Playground() {
                     className="relative block aspect-[16/10] w-full overflow-hidden border-b border-border-subtle bg-[#141414]"
                   >
                     <Image
-                      src={project.image}
-                      alt={project.imageAlt}
+                      src={project.coverUrl}
+                      alt={project.coverAlt}
                       fill
                       loading="lazy"
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -68,7 +80,7 @@ export function Playground() {
 
                 <div className="space-y-4 border-t border-border-subtle px-6 py-4">
                   <div className="flex flex-wrap gap-1.5">
-                    {project.tech.map((item) => (
+                    {project.technologies.map((item) => (
                       <span
                         key={item}
                         className="rounded-[4px] border border-border-subtle bg-[#141414] px-2 py-0.5 text-[11px] text-secondary"
@@ -88,9 +100,9 @@ export function Playground() {
                     </Link>
 
                     <div className="flex items-center gap-4 text-secondary">
-                      {project.github ? (
+                      {project.githubUrl ? (
                         <a
-                          href={project.github}
+                          href={project.githubUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`${project.title} source code on GitHub`}
@@ -100,9 +112,9 @@ export function Playground() {
                           <span>Code</span>
                         </a>
                       ) : null}
-                      {project.demo ? (
+                      {project.demoUrl ? (
                         <a
-                          href={project.demo}
+                          href={project.demoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`${project.title} live demo`}

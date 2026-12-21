@@ -2,11 +2,37 @@ import { BrainCircuit, Code2, Database } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { skillGroups } from "@/data/skills";
 
-const CATEGORY_ICONS = [Code2, Database, BrainCircuit] as const;
+interface SkillCategoryItem {
+  id: string;
+  name: string;
+  iconName: string | null;
+  skills: Array<{ id: string; name: string }>;
+}
 
-export function Expertise() {
+interface ExpertiseProps {
+  indexLabel: string;
+  title: string;
+  description: string;
+  categories: SkillCategoryItem[];
+}
+
+function getCategoryIcon(iconName: string | null, index: number) {
+  if (iconName === "Database") return Database;
+  if (iconName === "BrainCircuit") return BrainCircuit;
+  if (iconName === "Code2") return Code2;
+  const fallbacks = [Code2, Database, BrainCircuit];
+  return fallbacks[index % fallbacks.length];
+}
+
+export function Expertise({
+  indexLabel,
+  title,
+  description,
+  categories,
+}: ExpertiseProps) {
+  if (categories.length === 0) return null;
+
   return (
     <section
       id="expertise"
@@ -16,29 +42,26 @@ export function Expertise() {
       <Container className="space-y-14 md:space-y-20">
         <Reveal>
           <SectionHeading
-            indexLabel="03 / Expertise"
-            title="What I work with."
-            description="Technologies, languages, and analytical tools I use to take products from idea to working system."
+            indexLabel={indexLabel}
+            title={title}
+            description={description}
           />
         </Reveal>
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-10">
-          {skillGroups.map((group, index) => {
-            const Icon = CATEGORY_ICONS[index % CATEGORY_ICONS.length];
+          {categories.map((group, index) => {
+            const Icon = getCategoryIcon(group.iconName, index);
             return (
               <Reveal
-                key={group.category}
+                key={group.id}
                 delay={index * 0.08}
-                className="flex flex-col border border-border-subtle bg-surface p-6 md:p-8 rounded-[6px]"
+                className="flex flex-col rounded-[6px] border border-border-subtle bg-surface p-6 md:p-8"
               >
                 <div className="flex items-center justify-between border-b border-border-subtle pb-5">
                   <div className="flex items-center gap-3">
-                    <Icon
-                      className="h-5 w-5 text-accent"
-                      aria-hidden="true"
-                    />
+                    <Icon className="h-5 w-5 text-accent" aria-hidden="true" />
                     <h3 className="font-display text-xl font-semibold text-primary">
-                      {group.category}
+                      {group.name}
                     </h3>
                   </div>
                   <span className="font-display text-sm font-semibold text-numeral">
@@ -47,12 +70,12 @@ export function Expertise() {
                 </div>
 
                 <ul className="mt-6 divide-y divide-border-subtle/70">
-                  {group.items.map((skill) => (
+                  {group.skills.map((skill) => (
                     <li
-                      key={skill}
+                      key={skill.id}
                       className="flex items-center justify-between py-3 text-sm text-secondary transition-colors hover:text-primary md:text-base"
                     >
-                      <span>{skill}</span>
+                      <span>{skill.name}</span>
                       <span
                         aria-hidden="true"
                         className="h-1 w-1 rounded-full bg-border-subtle"

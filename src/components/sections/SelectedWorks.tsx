@@ -2,7 +2,7 @@ import { Container } from "@/components/layout/Container";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { featuredProjects } from "@/data/projects";
+import type { PublicProjectCardData } from "@/lib/services/public-portfolio";
 
 const ASYMMETRIC_SLOTS = [
   {
@@ -23,7 +23,21 @@ const ASYMMETRIC_SLOTS = [
   },
 ] as const;
 
-export function SelectedWorks() {
+interface SelectedWorksProps {
+  indexLabel: string;
+  title: string;
+  description: string;
+  projects: PublicProjectCardData[];
+}
+
+export function SelectedWorks({
+  indexLabel,
+  title,
+  description,
+  projects,
+}: SelectedWorksProps) {
+  if (projects.length === 0) return null;
+
   return (
     <section
       id="works"
@@ -33,20 +47,19 @@ export function SelectedWorks() {
       <Container className="space-y-14 md:space-y-20">
         <Reveal>
           <SectionHeading
-            indexLabel="01 / Selected Works"
-            title="Selected Works."
-            description="A collection of things I've built, explored, and learned along the way."
+            indexLabel={indexLabel}
+            title={title}
+            description={description}
             rightSlot={
               <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted">
-                {String(featuredProjects.length).padStart(2, "0")} Featured Case
-                Studies
+                {String(projects.length).padStart(2, "0")} Featured Case Studies
               </p>
             }
           />
         </Reveal>
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-8 lg:grid-cols-12 lg:items-start lg:gap-10">
-          {featuredProjects.map((project, index) => {
+          {projects.map((project, index) => {
             const slot = ASYMMETRIC_SLOTS[index % ASYMMETRIC_SLOTS.length];
             return (
               <Reveal
