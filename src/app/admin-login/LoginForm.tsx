@@ -22,7 +22,7 @@ export function LoginForm({ initialError }: LoginFormProps) {
   const errorMessage = state?.error || initialError;
 
   return (
-    <form action={formAction} className="space-y-6" noValidate>
+    <form action={formAction} className="space-y-6">
       {errorMessage ? (
         <div
           role="alert"
@@ -46,6 +46,7 @@ export function LoginForm({ initialError }: LoginFormProps) {
           type="email"
           autoComplete="email"
           required
+          defaultValue={state?.email ?? ""}
           disabled={isPending}
           placeholder="you@example.com"
           className="min-h-[44px] w-full rounded-[6px] border border-border-subtle bg-[#111111] px-4 py-2.5 text-sm text-primary placeholder:text-muted transition-colors focus:border-accent focus:outline-none disabled:opacity-60"

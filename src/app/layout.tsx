@@ -66,6 +66,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${spaceGrotesk.variable} ${inter.variable}`}
     >
       <body className="min-h-screen bg-canvas font-sans text-primary antialiased">

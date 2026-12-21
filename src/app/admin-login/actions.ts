@@ -6,6 +6,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export interface LoginActionState {
   error?: string;
+  email?: string;
 }
 
 export async function loginAction(
@@ -16,7 +17,7 @@ export async function loginAction(
   const password = String(formData.get("password") ?? "");
 
   if (!email || !password) {
-    return { error: "Email and password are required." };
+    return { error: "Email and password are required.", email };
   }
 
   const supabase = await createSupabaseServerClient();
@@ -26,7 +27,7 @@ export async function loginAction(
   });
 
   if (error || !data.user) {
-    return { error: "Invalid email or password." };
+    return { error: "Invalid email or password.", email };
   }
 
   const adminUser = await prisma.adminUser.findUnique({
@@ -41,6 +42,7 @@ export async function loginAction(
     await supabase.auth.signOut();
     return {
       error: "Access denied. This account does not have active admin privileges.",
+      email,
     };
   }
 
