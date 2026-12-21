@@ -35,7 +35,7 @@ export default async function AdminLoginPage({
       : undefined;
 
   return (
-    <section className="flex min-h-[calc(100svh-5rem)] items-center pb-16 pt-28">
+    <main id="main-content" tabIndex={-1} className="flex min-h-screen items-center py-12">
       <Container>
         <div className="mx-auto w-full max-w-md space-y-8">
           <Link
@@ -64,6 +64,6 @@ export default async function AdminLoginPage({
           </div>
         </div>
       </Container>
-    </section>
+    </main>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
+import { SiteChrome } from "@/components/layout/SiteChrome";
 import { MotionProvider } from "@/components/ui/MotionProvider";
 import { profile } from "@/data/profile";
 import "./globals.css";
@@ -69,11 +70,9 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-canvas font-sans text-primary antialiased">
         <MotionProvider>
-          <Navbar />
-          <main id="main-content" tabIndex={-1}>
+          <SiteChrome navbar={<Navbar />} footer={<Footer />}>
             {children}
-          </main>
-          <Footer />
+          </SiteChrome>
         </MotionProvider>
       </body>
     </html>
