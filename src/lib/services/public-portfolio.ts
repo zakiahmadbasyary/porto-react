@@ -285,36 +285,48 @@ export async function getPublicPublishedProjectSlugs(): Promise<string[]> {
   return rows.map((r) => r.slug);
 }
 
-export async function getPublicProjectBySlug(slug: string) {
-  const allPublished = await withDbRetry(() =>
-    prisma.project.findMany({
-      where: { status: ContentStatus.PUBLISHED },
-      orderBy: { sortOrder: "asc" },
-      include: {
-        images: { orderBy: { sortOrder: "asc" } },
-        technologies: {
-          orderBy: { sortOrder: "asc" },
-          include: { technology: true },
+export interface ProjectNavItem {
+  slug: string;
+  number: string;
+  title: string;
+}
+
+export const getPublicProjectBySlug = cache(async (slug: string) => {
+  const [record, orderedSiblings] = await withDbRetry(() =>
+    Promise.all([
+      prisma.project.findFirst({
+        where: { slug, status: ContentStatus.PUBLISHED },
+        include: {
+          images: { orderBy: { sortOrder: "asc" } },
+          technologies: {
+            orderBy: { sortOrder: "asc" },
+            include: { technology: true },
+          },
         },
-      },
-    })
+      }),
+      prisma.project.findMany({
+        where: { status: ContentStatus.PUBLISHED },
+        orderBy: { sortOrder: "asc" },
+        select: { slug: true, number: true, title: true },
+      }),
+    ])
   );
 
-  const index = allPublished.findIndex((p) => p.slug === slug);
-  if (index === -1) {
+  if (!record) {
     return null;
   }
 
-  const project = mapProjectRecord(allPublished[index]);
-  const previous = index > 0 ? mapProjectRecord(allPublished[index - 1]) : null;
-  const next =
-    index < allPublished.length - 1
-      ? mapProjectRecord(allPublished[index + 1])
+  const index = orderedSiblings.findIndex((p) => p.slug === record.slug);
+  const previous: ProjectNavItem | null =
+    index > 0 ? orderedSiblings[index - 1] : null;
+  const next: ProjectNavItem | null =
+    index >= 0 && index < orderedSiblings.length - 1
+      ? orderedSiblings[index + 1]
       : null;
 
   return {
-    project,
+    project: mapProjectRecord(record),
     previous,
     next,
   };
-}
+});

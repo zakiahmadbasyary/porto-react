@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { NavigationProgress } from "@/components/ui/NavigationProgress";
 
 interface SiteChromeProps {
   navbar: ReactNode;
@@ -22,6 +23,7 @@ export function SiteChrome({ navbar, footer, children }: SiteChromeProps) {
 
   return (
     <>
+      <NavigationProgress />
       {navbar}
       <main id="main-content" tabIndex={-1}>
         {children}

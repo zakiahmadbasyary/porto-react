@@ -6,12 +6,15 @@ import { EditorialLink } from "@/components/ui/Button";
 import { MarkdownContent } from "@/components/ui/MarkdownContent";
 import { Reveal } from "@/components/ui/Reveal";
 import { GitHubIcon } from "@/components/ui/SocialIcons";
-import type { PublicProjectCardData } from "@/lib/services/public-portfolio";
+import type {
+  ProjectNavItem,
+  PublicProjectCardData,
+} from "@/lib/services/public-portfolio";
 
 interface ProjectDetailProps {
   project: PublicProjectCardData;
-  previous: PublicProjectCardData | null;
-  next: PublicProjectCardData | null;
+  previous: ProjectNavItem | null;
+  next: ProjectNavItem | null;
 }
 
 export function ProjectDetail({
